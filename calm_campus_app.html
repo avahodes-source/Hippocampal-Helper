@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calm Campus — Student Stress Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #4a7c6f;
+    --sage-light: #e8f2ef;
+    --sage-mid: #9dc4bb;
+    --sand: #f5f0e8;
+    --warm: #d4956a;
+    --warm-light: #fdf3ec;
+    --text-main: #2c3e35;
+    --text-muted: #7a9089;
+    --border: #d5e4e0;
+    --white: #ffffff;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 12px;
+  }
+
+  .app-wrap {
+    max-width: 680px;
+    width: 100%;
+    background: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+    box-shadow: 0 8px 40px rgba(74,124,111,0.12);
+  }
+
+  .header {
+    background: var(--sage);
+    padding: 18px 24px 14px;
+    color: white;
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .logo-circle {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 400; }
+  .header p { font-size: 12px; opacity: 0.75; margin-top: 1px; }
+
+  .tabs { display: flex; gap: 4px; margin-top: 2px; }
+  .tab-btn {
+    flex: 1; padding: 7px 4px; border: none; cursor: pointer;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.75);
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: white; color: var(--sage); }
+
+  .panel { display: none; flex: 1; flex-direction: column; }
+  .panel.active { display: flex; }
+
+  /* CHAT */
+  .chat-area {
+    flex: 1; overflow-y: auto; padding: 20px 20px 10px;
+    display: flex; flex-direction: column; gap: 14px;
+    max-height: 420px;
+  }
+  .bubble { max-width: 82%; border-radius: var(--radius); padding: 12px 16px; font-size: 14px; line-height: 1.6; }
+  .bubble.ai { align-self: flex-start; background: var(--sage-light); color: var(--text-main); border-bottom-left-radius: 4px; }
+  .bubble.user { align-self: flex-end; background: var(--sage); color: white; border-bottom-right-radius: 4px; }
+  .bubble.typing { font-style: italic; color: var(--text-muted); }
+  .bubble .sender { font-size: 11px; font-weight: 500; opacity: 0.6; margin-bottom: 4px; }
+
+  .chat-input-row {
+    border-top: 0.5px solid var(--border);
+    padding: 14px 16px;
+    display: flex; gap: 10px; align-items: center;
+    background: white;
+  }
+  .chat-input-row textarea {
+    flex: 1; border: 0.5px solid var(--border); border-radius: 22px;
+    padding: 10px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; resize: none; outline: none;
+    background: var(--sand); color: var(--text-main);
+    height: 42px; max-height: 120px;
+    line-height: 1.4; transition: border 0.2s;
+  }
+  .chat-input-row textarea:focus { border-color: var(--sage-mid); }
+  .send-btn {
+    width: 42px; height: 42px; border-radius: 50%; border: none;
+    background: var(--sage); color: white; font-size: 16px;
+    cursor: pointer; flex-shrink: 0; transition: transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:hover { transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+
+  .mood-bar {
+    padding: 12px 20px;
+    background: var(--warm-light);
+    border-bottom: 0.5px solid #eee5d8;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mood-bar span { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .mood-btns { display: flex; gap: 6px; }
+  .mood-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    cursor: pointer; font-size: 15px; background: white;
+    transition: transform 0.15s; box-shadow: 0 0 0 1px var(--border);
+  }
+  .mood-btn:hover { transform: scale(1.12); }
+  .mood-btn.selected { box-shadow: 0 0 0 2px var(--sage); }
+
+  /* SCIENCE */
+  .science-panel {
+    padding: 20px; overflow-y: auto; max-height: 560px;
+    gap: 16px; display: flex; flex-direction: column;
+  }
+  .sci-card {
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; background: var(--white);
+  }
+  .sci-card h3 {
+    font-family: 'DM Serif Display', serif; font-size: 17px;
+    font-weight: 400; color: var(--sage); margin-bottom: 8px;
+  }
+  .sci-card p { font-size: 13.5px; line-height: 1.7; color: #4a5e58; margin-bottom: 8px; }
+  .sci-card p:last-child { margin-bottom: 0; }
+  .hippocampus-visual {
+    width: 100%; border-radius: 10px; overflow: hidden;
+    margin: 12px 0; display: flex; justify-content: center;
+  }
+  .stress-phases { display: flex; gap: 8px; margin-top: 10px; }
+  .phase {
+    flex: 1; padding: 10px 8px; border-radius: 10px;
+    text-align: center; font-size: 12px; font-weight: 500;
+  }
+  .phase .p-icon { font-size: 18px; margin-bottom: 4px; }
+  .phase .p-label { font-size: 11px; font-weight: 500; margin-bottom: 3px; }
+  .phase .p-desc { font-size: 10.5px; line-height: 1.4; opacity: 0.85; }
+  .phase.alarm { background: #fdecea; color: #8b3a3a; }
+  .phase.resist { background: #fff8e6; color: #7a5a1a; }
+  .phase.exhaust { background: #f0f0f0; color: #555; }
+  .tip-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .tip-list li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13px; line-height: 1.5; color: #4a5e58;
+  }
+  .tip-list li span.dot {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--sage-light);
+    color: var(--sage); font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* GAME */
+  .game-panel { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .game-selector { display: flex; gap: 8px; width: 100%; }
+  .game-sel-btn {
+    flex: 1; padding: 9px; border: 0.5px solid var(--border);
+    border-radius: 10px; background: white; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .game-sel-btn.active { background: var(--sage); color: white; border-color: var(--sage); }
+
+  #breathe-game { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .breath-ring-wrap {
+    position: relative; width: 200px; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .breath-ring {
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, #c8e6de 0%, #9dc4bb 100%);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .breath-ring .breath-label { font-size: 16px; font-weight: 500; color: var(--sage); }
+  .breath-ring .breath-count { font-size: 32px; font-weight: 300; color: var(--sage); font-family: 'DM Serif Display', serif; }
+  .breath-outer {
+    position: absolute; top: 0; left: 0; width: 200px; height: 200px;
+    border-radius: 50%; border: 2px solid var(--sage-mid);
+    pointer-events: none;
+  }
+  .breath-instruction { font-size: 15px; color: var(--text-muted); text-align: center; }
+  .breath-cycle { font-size: 13px; color: var(--text-muted); }
+  .breath-start-btn {
+    padding: 12px 36px; border-radius: 30px; border: none;
+    background: var(--sage); color: white; font-size: 15px;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    font-weight: 500; transition: transform 0.15s;
+  }
+  .breath-start-btn:hover { transform: scale(1.03); }
+  .breath-note { font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+  #bubble-game { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #bubble-canvas {
+    width: 100%; height: 300px; border-radius: 14px;
+    background: linear-gradient(160deg, #e8f2ef 0%, #d4eae3 100%);
+    cursor: pointer; border: 0.5px solid var(--border);
+  }
+  .bubble-score { font-size: 14px; color: var(--text-muted); }
+  .bubble-score strong { color: var(--sage); }
+</style>
+</head>
+<body>
+
+<div class="app-wrap">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-circle">🌿</div>
+      <div>
+        <h1>Calm Campus</h1>
+        <p>Your personal stress companion</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Chat</button>
+      <button class="tab-btn" onclick="switchTab('science', this)">🧠 Science</button>
+      <button class="tab-btn" onclick="switchTab('game', this)">🫧 Calm Down</button>
+    </div>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="panel active" id="panel-chat" style="flex-direction:column;">
+    <div class="mood-bar">
+      <span>How are you feeling?</span>
+      <div class="mood-btns">
+        <button class="mood-btn" onclick="setMood(this,'😰','overwhelmed')">😰</button>
+        <button class="mood-btn" onclick="setMood(this,'😟','stressed')">😟</button>
+        <button class="mood-btn" onclick="setMood(this,'😐','neutral')">😐</button>
+        <button class="mood-btn" onclick="setMood(this,'🙂','okay')">🙂</button>
+        <button class="mood-btn" onclick="setMood(this,'😌','calm')">😌</button>
+      </div>
+    </div>
+    <div class="chat-area" id="chat-area"></div>
+    <div class="chat-input-row">
+      <textarea id="chat-input" placeholder="Tell me what's on your mind..." onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+
+  <!-- SCIENCE PANEL -->
+  <div class="panel" id="panel-science">
+    <div class="science-panel">
+      <div class="sci-card">
+        <h3>What happens in your hippocampus during stress?</h3>
+        <div class="hippocampus-visual">
+          <svg viewBox="0 0 320 140" width="320" height="140" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="140" rx="10" fill="#e8f2ef"/>
+            <ellipse cx="160" cy="75" rx="100" ry="55" fill="#c8ddd8" stroke="#9dc4bb" stroke-width="1.5"/>
+            <path d="M100,85 Q115,60 135,70 Q155,78 165,65 Q175,52 190,60 Q210,70 205,85 Q195,95 175,88 Q155,82 140,90 Q120,98 100,85 Z" fill="#4a7c6f" opacity="0.85"/>
+            <line x1="60" y1="40" x2="100" y2="70" stroke="#d4956a" stroke-width="2" stroke-dasharray="4,2"/>
+            <polygon points="100,70 92,65 96,74" fill="#d4956a"/>
+            <text x="32" y="38" font-family="DM Sans, sans-serif" font-size="10" fill="#8b5a3a">Cortisol</text>
+            <text x="28" y="50" font-family="DM Sans, sans-serif" font-size="10" fill="#8b5a3a">hormone</text>
+            <text x="138" y="79" font-family="DM Sans, sans-serif" font-size="9.5" fill="white" font-weight="500">hippocampus</text>
+            <text x="245" y="58" font-family="DM Sans, sans-serif" font-size="10" fill="#3a5e57">Amygdala</text>
+            <ellipse cx="232" cy="72" rx="20" ry="14" fill="#9dc4bb" stroke="#4a7c6f" stroke-width="1"/>
+            <text x="224" y="76" font-family="DM Sans, sans-serif" font-size="8" fill="#2c3e35">alarm</text>
+            <line x1="210" y1="70" x2="205" y2="75" stroke="#4a7c6f" stroke-width="1"/>
+            <text x="105" y="120" font-family="DM Sans, sans-serif" font-size="10" fill="#4a7c6f">Chronic stress shrinks this region</text>
+          </svg>
+        </div>
+        <p>The hippocampus is your brain's memory and emotion-regulation center. When you're stressed, your body floods with <strong style="color:var(--sage)">cortisol</strong> — a stress hormone. Short bursts are fine, but prolonged stress causes cortisol to literally shrink hippocampal neurons, making it harder to think clearly, form memories, and regulate emotions.</p>
+        <p>The good news? The hippocampus is one of the only brain regions that can <em>grow new neurons</em> (neurogenesis) — and exercise, sleep, and relaxation techniques actively help it recover.</p>
+      </div>
+
+      <div class="sci-card">
+        <h3>The 3 stages of stress (Selye's model)</h3>
+        <div class="stress-phases">
+          <div class="phase alarm">
+            <div class="p-icon">⚡</div>
+            <div class="p-label">Alarm</div>
+            <div class="p-desc">Fight-or-flight fires. Adrenaline spikes. Heart races.</div>
+          </div>
+          <div class="phase resist">
+            <div class="p-icon">🔄</div>
+            <div class="p-label">Resistance</div>
+            <div class="p-desc">Body adapts. Cortisol stays high. Feels manageable.</div>
+          </div>
+          <div class="phase exhaust">
+            <div class="p-icon">💤</div>
+            <div class="p-label">Exhaustion</div>
+            <div class="p-desc">Resources run out. Burnout sets in.</div>
+          </div>
+        </div>
+        <p style="margin-top:12px">Most student stress lives in the <strong style="color:#9a7520">Resistance stage</strong> — feeling "used to it" but still drained. That's the crucial window to act.</p>
+      </div>
+
+      <div class="sci-card">
+        <h3>Science-backed ways to recover</h3>
+        <ul class="tip-list">
+          <li><span class="dot">1</span>Deep breathing (4-7-8 or box breathing) activates the parasympathetic nervous system within minutes.</li>
+          <li><span class="dot">2</span>Just 20 minutes of aerobic exercise reduces cortisol and triggers BDNF — a growth factor for hippocampal neurons.</li>
+          <li><span class="dot">3</span>Sleep is when the brain's glymphatic system clears stress-related waste products. 7–9 hours is non-negotiable.</li>
+          <li><span class="dot">4</span>Social connection releases oxytocin, which directly dampens the cortisol stress response.</li>
+          <li><span class="dot">5</span>Writing about stressors (expressive journaling) reduces amygdala reactivity measurably on fMRI scans.</li>
+        </ul>
+      </div>
+
+      <div class="sci-card">
+        <h3>Long-term stress management plan</h3>
+        <ul class="tip-list">
+          <li><span class="dot">📅</span><div><strong>Weekly rhythm:</strong> Schedule one full recovery day — no studying, no obligations. This isn't lazy, it's biologically necessary.</div></li>
+          <li><span class="dot">🎯</span><div><strong>Identify triggers:</strong> Keep a brief stress log for two weeks. Patterns reveal what's actually driving your stress.</div></li>
+          <li><span class="dot">🧘</span><div><strong>Daily anchor habit:</strong> 10 min of mindfulness or breathing each morning lowers baseline cortisol over 8 weeks.</div></li>
+          <li><span class="dot">🏃</span><div><strong>Move daily:</strong> Even a 15-min walk counts. Consistency matters more than intensity.</div></li>
+          <li><span class="dot">🤝</span><div><strong>Build a support network:</strong> Identify two people you can talk to honestly. Isolation amplifies stress dramatically.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME PANEL -->
+  <div class="panel" id="panel-game" style="flex-direction:column;">
+    <div class="game-panel">
+      <div class="game-selector">
+        <button class="game-sel-btn active" onclick="selectGame('breathe', this)">🌬️ Breathing</button>
+        <button class="game-sel-btn" onclick="selectGame('bubbles', this)">🫧 Pop Bubbles</button>
+      </div>
+
+      <div id="breathe-game">
+        <div class="breath-ring-wrap">
+          <div class="breath-outer" id="breath-outer"></div>
+          <div class="breath-ring" id="breath-ring">
+            <div class="breath-count" id="breath-count">4</div>
+            <div class="breath-label" id="breath-label">Inhale</div>
+          </div>
+        </div>
+        <div class="breath-instruction" id="breath-instr">Box breathing: calms your nervous system in under 2 minutes</div>
+        <button class="breath-start-btn" id="breath-btn" onclick="toggleBreathing()">Start</button>
+        <div class="breath-cycle" id="breath-cycle"></div>
+        <p class="breath-note">Inhale 4s → Hold 4s → Exhale 4s → Hold 4s<br>Repeat 4 cycles for full effect.</p>
+      </div>
+
+      <div id="bubble-game" style="display:none; width:100%;">
+        <div class="bubble-score">Pop the calming bubbles — <strong id="b-score">0</strong> popped</div>
+        <canvas id="bubble-canvas" onclick="popBubble(event)"></canvas>
+        <div style="font-size:12px;color:var(--text-muted);text-align:center;">Each pop releases a little tension 🫧</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+let chatHistory = [];
+let breathingActive = false;
+let breathPhase = 0;
+let breathInterval = null;
+let breathCycles = 0;
+
+const PHASES = [
+  { label: 'Inhale', count: 4, scale: 1.35 },
+  { label: 'Hold',   count: 4, scale: 1.35 },
+  { label: 'Exhale', count: 4, scale: 1.0  },
+  { label: 'Hold',   count: 4, scale: 1.0  }
+];
+
+const SYSTEM_PROMPT = `You are Calm Campus, a warm and knowledgeable student stress support companion. You help students manage stress with empathy, science-based advice, and practical techniques.
+
+Your role:
+- Listen actively and validate feelings without being dismissive
+- Give personalized, specific suggestions based on what the student shares
+- Offer both immediate relief strategies AND long-term management advice
+- Reference relevant neuroscience (hippocampus, cortisol, amygdala) when helpful, in simple terms
+- Be conversational, warm, and encouraging — like a wise, caring friend
+- Keep responses focused and digestible (2-4 short paragraphs max)
+- Ask follow-up questions to better understand their situation
+- Never diagnose or replace professional help, but encourage seeking it when needed
+
+Common topics: academic pressure, exam stress, procrastination, social anxiety, loneliness, sleep issues, burnout, time management.
+
+Start with a brief, warm greeting and ask what's on their mind.`;
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setMood(btn, emoji, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  addMessage('user', `I'm feeling ${mood} right now ${emoji}`);
+  chatHistory.push({ role: 'user', content: `I'm feeling ${mood} right now ${emoji}` });
+  fetchAIResponse();
+}
+
+function addMessage(role, text, isTyping = false) {
+  const area = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (role === 'user' ? 'user' : 'ai') + (isTyping ? ' typing' : '');
+  div.id = isTyping ? 'typing-bubble' : '';
+  if (role === 'ai') {
+    const sender = document.createElement('div');
+    sender.className = 'sender';
+    sender.textContent = 'Calm Campus';
+    div.appendChild(sender);
+  }
+  const textNode = document.createElement('span');
+  textNode.textContent = text;
+  div.appendChild(textNode);
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return div;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-bubble');
+  if (t) t.remove();
+}
+
+async function initChat() {
+  addMessage('ai', 'thinking...', true);
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: 'Hi, I just opened this app.' }]
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content?.map(c => c.text || '').join('') || "Hi! I'm Calm Campus, here to help you navigate stress. What's on your mind today?";
+    addMessage('ai', reply);
+    chatHistory.push({ role: 'user', content: 'Hi, I just opened this app.' });
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch {
+    removeTyping();
+    addMessage('ai', "Hi! I'm Calm Campus 🌿 I'm here to help you work through stress. What's going on for you today?");
+  }
+}
+
+async function fetchAIResponse() {
+  addMessage('ai', 'typing...', true);
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content?.map(c => c.text || '').join('') || "I hear you. Let's work through this together.";
+    addMessage('ai', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch {
+    removeTyping();
+    addMessage('ai', "I'm having a moment — but I'm here. Try sharing what's stressing you most right now.");
+  }
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  input.value = '';
+  fetchAIResponse();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+// Breathing
+function toggleBreathing() {
+  breathingActive ? stopBreathing() : startBreathing();
+}
+
+function startBreathing() {
+  breathingActive = true;
+  breathPhase = 0;
+  breathCycles = 0;
+  document.getElementById('breath-btn').textContent = 'Stop';
+  document.getElementById('breath-cycle').textContent = 'Cycle 1 of 4';
+  runPhase();
+}
+
+function stopBreathing() {
+  breathingActive = false;
+  clearTimeout(breathInterval);
+  document.getElementById('breath-btn').textContent = 'Start';
+  document.getElementById('breath-count').textContent = '4';
+  document.getElementById('breath-label').textContent = 'Inhale';
+  document.getElementById('breath-cycle').textContent = '';
+  document.getElementById('breath-instr').textContent = 'Box breathing: calms your nervous system in under 2 minutes';
+  const ring = document.getElementById('breath-ring');
+  const outer = document.getElementById('breath-outer');
+  ring.style.transition = 'transform 0.5s ease';
+  outer.style.transition = 'transform 0.5s ease';
+  ring.style.transform = 'scale(1)';
+  outer.style.transform = 'scale(1)';
+}
+
+function runPhase() {
+  if (!breathingActive) return;
+  const phase = PHASES[breathPhase];
+  const ring = document.getElementById('breath-ring');
+  const outer = document.getElementById('breath-outer');
+  const countEl = document.getElementById('breath-count');
+  const labelEl = document.getElementById('breath-label');
+  const instrEl = document.getElementById('breath-instr');
+
+  labelEl.textContent = phase.label;
+  instrEl.textContent = phase.label === 'Inhale' ? 'Breathe in slowly through your nose...' :
+                        phase.label === 'Exhale' ? 'Release all the air through your mouth...' : 'Hold gently...';
+
+  ring.style.transition = `transform ${phase.count}s ease-in-out`;
+  outer.style.transition = `transform ${phase.count}s ease-in-out`;
+  ring.style.transform = `scale(${phase.scale})`;
+  outer.style.transform = `scale(${phase.scale})`;
+
+  let cnt = phase.count;
+  countEl.textContent = cnt;
+  const ticker = setInterval(() => {
+    cnt--;
+    if (cnt <= 0) { clearInterval(ticker); return; }
+    countEl.textContent = cnt;
+  }, 1000);
+
+  breathInterval = setTimeout(() => {
+    clearInterval(ticker);
+    breathPhase = (breathPhase + 1) % 4;
+    if (breathPhase === 0) {
+      breathCycles++;
+      if (breathCycles >= 4) {
+        document.getElementById('breath-cycle').textContent = '✓ Complete! Great job.';
+        document.getElementById('breath-instr').textContent = 'You did it! Your nervous system is calmer now.';
+        stopBreathing();
+        document.getElementById('breath-btn').textContent = 'Again';
+        return;
+      }
+      document.getElementById('breath-cycle').textContent = `Cycle ${breathCycles + 1} of 4`;
+    }
+    runPhase();
+  }, phase.count * 1000);
+}
+
+// Bubbles
+const bubbles = [];
+let bScore = 0;
+let bubCanvas, bubCtx;
+
+function selectGame(game, btn) {
+  document.querySelectorAll('.game-sel-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('breathe-game').style.display = game === 'breathe' ? 'flex' : 'none';
+  document.getElementById('bubble-game').style.display = game === 'bubbles' ? 'flex' : 'none';
+  if (game === 'bubbles') initBubbles();
+}
+
+function initBubbles() {
+  bubCanvas = document.getElementById('bubble-canvas');
+  const rect = bubCanvas.getBoundingClientRect();
+  bubCanvas.width = rect.width || 600;
+  bubCanvas.height = 300;
+  bubCtx = bubCanvas.getContext('2d');
+  bubbles.length = 0;
+  bScore = 0;
+  document.getElementById('b-score').textContent = '0';
+  for (let i = 0; i < 12; i++) spawnBubble();
+  drawBubbles();
+}
+
+const BUBBLE_COLORS = ['#4a7c6f','#9dc4bb','#6b9e92','#c8e0da','#a8c8c0','#7db5aa'];
+
+function spawnBubble() {
+  const r = 18 + Math.random() * 24;
+  bubbles.push({
+    x: r + Math.random() * ((bubCanvas?.width || 600) - r * 2),
+    y: r + Math.random() * (300 - r * 2),
+    r, color: BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)],
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    alpha: 0.7 + Math.random() * 0.3,
+    popping: false, popProgress: 0
+  });
+}
+
+function drawBubbles() {
+  if (!bubCtx) return;
+  bubCtx.clearRect(0, 0, bubCanvas.width, bubCanvas.height);
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (b.popping) {
+      b.popProgress += 0.15;
+      if (b.popProgress >= 1) { bubbles.splice(i, 1); spawnBubble(); continue; }
+      bubCtx.beginPath();
+      bubCtx.arc(b.x, b.y, b.r * (1 + b.popProgress), 0, Math.PI * 2);
+      bubCtx.strokeStyle = b.color;
+      bubCtx.globalAlpha = (1 - b.popProgress) * 0.8;
+      bubCtx.lineWidth = 2;
+      bubCtx.stroke();
+      bubCtx.globalAlpha = 1;
+    } else {
+      b.x += b.vx; b.y += b.vy;
+      if (b.x < b.r || b.x > bubCanvas.width - b.r) b.vx *= -1;
+      if (b.y < b.r || b.y > bubCanvas.height - b.r) b.vy *= -1;
+      bubCtx.beginPath();
+      bubCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      bubCtx.fillStyle = b.color;
+      bubCtx.globalAlpha = b.alpha * 0.4;
+      bubCtx.fill();
+      bubCtx.globalAlpha = b.alpha;
+      bubCtx.strokeStyle = b.color;
+      bubCtx.lineWidth = 1.5;
+      bubCtx.stroke();
+      bubCtx.globalAlpha = 0.6;
+      bubCtx.beginPath();
+      bubCtx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.25, 0, Math.PI * 2);
+      bubCtx.fillStyle = 'white';
+      bubCtx.fill();
+      bubCtx.globalAlpha = 1;
+    }
+  }
+  requestAnimationFrame(drawBubbles);
+}
+
+function popBubble(e) {
+  if (!bubCanvas) return;
+  const rect = bubCanvas.getBoundingClientRect();
+  const scaleX = bubCanvas.width / rect.width;
+  const scaleY = bubCanvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+  for (const b of bubbles) {
+    if (!b.popping) {
+      const dx = mx - b.x, dy = my - b.y;
+      if (Math.sqrt(dx*dx + dy*dy) < b.r) {
+        b.popping = true;
+        bScore++;
+        document.getElementById('b-score').textContent = bScore;
+        break;
+      }
+    }
+  }
+}
+
+window.addEventListener('load', initChat);
+</script>
+</body>
+</html>
